@@ -22,6 +22,11 @@ export function addMonths(month: MonthKey, delta: number): MonthKey {
   return `${pad(Math.floor(total / 12), 4)}-${pad((total % 12) + 1)}`
 }
 
+export function addDays(date: DateKey, delta: number): DateKey {
+  const [y, m, d] = date.split('-').map(Number)
+  return toDateKey(new Date(y, m - 1, d + delta))
+}
+
 export const dateInMonth = (month: MonthKey, day: number): DateKey => `${month}-${pad(day)}`
 
 /** Days left in the month, including today. */

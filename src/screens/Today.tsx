@@ -2,7 +2,7 @@ import { Plus } from 'lucide-react'
 import { useApp } from '../app-context'
 import { CarryOver } from '../components/CarryOver'
 import { EntryRow } from '../components/EntryRow'
-import { TYPE_BG, TYPE_ICON } from '../components/icons'
+import { TypeBadge } from '../components/icons'
 import { Ledger } from '../components/Ledger'
 import { groupByDay, monthTotals, todayBudget } from '../lib/calc'
 import { formatDay, formatMonthName, monthOf } from '../lib/dates'
@@ -13,7 +13,7 @@ function Hero() {
   const { savingsGoal } = data.settings
   const { budget, spentToday, leftToday, overMonth, daysLeft } = todayBudget(data, savingsGoal, today)
   const { moneyIn } = monthTotals(data, monthOf(today), today)
-  const figure = money(Math.max(0, leftToday))
+  const spent = money(spentToday)
   const days = daysLeft === 1 ? 'last day of the month' : `${daysLeft} days left this month`
 
   let message: string
@@ -24,52 +24,53 @@ function Hero() {
   else message = `of ${money(budget)} for today, ${days}`
 
   return (
-    <section className="rounded-3xl bg-hero p-5 text-white">
-      <h2 className="font-semibold text-hero-muted">Left today</h2>
+    <section className="hero rounded-3xl p-6 text-on-hero">
+      <h2 className="font-medium text-hero-muted">Money spent today</h2>
       <div className="@container">
         <p
-          className="num leading-tight font-bold tracking-tight whitespace-nowrap"
-          style={{ fontSize: `min(4rem, ${165 / figure.length}cqw)` }}
+          className="num mt-1 leading-tight font-medium tracking-[-0.04em] whitespace-nowrap"
+          style={{ fontSize: `min(4rem, ${165 / spent.length}cqw)` }}
         >
-          {figure}
+          {spent}
         </p>
       </div>
-      <p className={leftToday < 0 || overMonth > 0 ? 'font-semibold' : 'text-hero-muted'}>{message}</p>
       {budget > 0 && (
-        <div className="mt-4" aria-hidden>
-          <div className="h-2 overflow-hidden rounded-full bg-white/20">
-            <div className="h-full rounded-full bg-white" style={{ width: `${Math.min(100, (spentToday / budget) * 100)}%` }} />
-          </div>
+        <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/20" aria-hidden>
+          <div className="h-full rounded-full bg-on-hero" style={{ width: `${Math.min(100, (spentToday / budget) * 100)}%` }} />
         </div>
       )}
-      {spentToday > 0 && <p className="num mt-2 text-sm text-hero-muted">{money(spentToday)} spent today</p>}
+      <div className="mt-5 flex flex-wrap items-baseline justify-between gap-x-4">
+        <h2 className="font-medium text-hero-muted">Money left</h2>
+        <p className="num text-3xl font-medium tracking-tight">{money(Math.max(0, leftToday))}</p>
+      </div>
+      <p className={`mt-1 text-pretty ${leftToday < 0 || overMonth > 0 ? 'font-semibold' : 'text-hero-muted'}`}>{message}</p>
     </section>
   )
 }
 
 function FirstUse() {
   const { addEntry } = useApp()
-  const button = (type: EntryType, label: string) => {
-    const Icon = TYPE_ICON[type]
-    return (
-      <button type="button" className={`btn justify-start text-on-type ${TYPE_BG[type]}`} onClick={() => addEntry(type)}>
-        <Icon className="size-5" aria-hidden />
-        {TYPE_LABEL[type]}
-        <span className="font-normal">{label}</span>
-      </button>
-    )
-  }
+  const button = (type: EntryType, label: string) => (
+    <button type="button" className="flex min-h-16 w-full items-center gap-3 text-left" onClick={() => addEntry(type)}>
+      <TypeBadge type={type} />
+      <span className="flex-1">
+        <span className="block font-semibold">{TYPE_LABEL[type]}</span>
+        <span className="block text-sm text-muted">{label}</span>
+      </span>
+      <Plus className="size-5 text-muted" aria-hidden />
+    </button>
+  )
   return (
     <section className="card grid gap-3">
       <div>
         <h2 className="text-lg font-bold">Start with the money you have</h2>
-        <p className="text-muted">
-          Estimo spreads it over the rest of the month. You can change the currency in Settings first.
-        </p>
+        <p className="text-muted">Estimo spreads it over the rest of the month. You can change the currency in Settings first.</p>
       </div>
-      {button('made', 'money you earned')}
-      {button('allowance', 'money you were given')}
-      {button('spent', 'money going out')}
+      <div className="divide-y divide-line">
+        {button('made', 'Money you earned')}
+        {button('allowance', 'Money given to you')}
+        {button('spent', 'Money going out')}
+      </div>
     </section>
   )
 }
@@ -82,8 +83,8 @@ export function Today() {
   return (
     <>
       <header className="px-1">
-        <p className="text-sm font-semibold text-muted">Estimo</p>
-        <h1 className="text-2xl font-bold">{formatDay(today)}</h1>
+        <p className="mb-1 font-semibold tracking-tight text-accent">Estimo</p>
+        <h1 className="text-2xl font-semibold">{formatDay(today)}</h1>
       </header>
       <Hero />
       {data.entries.length === 0 ? (

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { changeCurrency, parseBackup, readAppData, toBackup, toCsv } from './backup'
-import { addMonths, daysInMonth, daysLeft, isValidDateKey, toDateKey } from './dates'
+import { addDays, addMonths, daysInMonth, daysLeft, isValidDateKey, toDateKey } from './dates'
 import { parseAmount, toDecimalString } from './money'
 import { emptyData, type AppData } from './types'
 
@@ -13,6 +13,10 @@ describe('dates', () => {
     expect(['2024-02', '2026-02', '2000-02', '2100-02'].map(daysInMonth)).toEqual([29, 28, 29, 28])
     expect(isValidDateKey('2028-02-29')).toBe(true)
     expect(isValidDateKey('2027-02-29')).toBe(false)
+  })
+  it('finds yesterday and tomorrow across months, years and leap days', () => {
+    expect([addDays('2026-12-31', 1), addDays('2027-01-01', -1)]).toEqual(['2027-01-01', '2026-12-31'])
+    expect([addDays('2028-02-28', 1), addDays('2027-03-01', -1)]).toEqual(['2028-02-29', '2027-02-28'])
   })
   it('moves across years and counts days left', () => {
     expect(addMonths('2026-12', 1)).toBe('2027-01')

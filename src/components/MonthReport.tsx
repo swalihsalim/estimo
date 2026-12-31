@@ -102,7 +102,7 @@ export function MonthReport({ month }: { month: MonthKey }) {
               <h2 className="text-lg font-bold">Highest-spending day</h2>
               <p className="text-muted">{formatDay(highest.date)}</p>
             </div>
-            <p className="num ml-auto text-2xl font-bold">{money(highest.amount)}</p>
+            <p className="num ml-auto text-2xl font-semibold tracking-tight">{money(highest.amount)}</p>
           </section>
         </>
       ) : (

@@ -15,7 +15,7 @@ export function EntryRow({ entry, onDelete }: { entry: Entry; onDelete?: (entry:
       >
         <TypeBadge type={entry.type} />
         <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3">
-          <span className="min-w-0 flex-[1_1_5.5rem]">
+          <span className="min-w-0 flex-[1_1_4rem]">
             <span className="block font-semibold">
               {entry.category}
               {isUpcoming(entry, today) && (

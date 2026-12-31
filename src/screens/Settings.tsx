@@ -91,7 +91,7 @@ export function Settings() {
 
   return (
     <>
-      <h1 className="px-1 text-2xl font-bold">Settings</h1>
+      <h1 className="px-1 text-2xl font-semibold">Settings</h1>
 
       <section className="card grid gap-5">
         <label className="font-bold">

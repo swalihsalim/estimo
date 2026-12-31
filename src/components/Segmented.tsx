@@ -4,7 +4,7 @@ interface Props<T extends string> {
   legend: string
   name: string
   value: T
-  options: { value: T; label: ReactNode; activeClass?: string }[]
+  options: { value: T; label: ReactNode }[]
   onChange: (value: T) => void
 }
 
@@ -17,7 +17,7 @@ export function Segmented<T extends string>({ legend, name, value, options, onCh
         <label
           key={o.value}
           className={`flex min-h-12 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl px-1 text-[0.9375rem] font-semibold ${
-            o.value === value ? (o.activeClass ?? 'bg-surface text-ink') : 'text-muted'
+            o.value === value ? 'bg-surface text-ink shadow-sm' : 'text-muted'
           }`}
         >
           <input

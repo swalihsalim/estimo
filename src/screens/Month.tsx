@@ -32,12 +32,12 @@ export function Month() {
         </button>
         <select
           aria-label="Month"
-          className="min-h-12 min-w-0 flex-1 rounded-xl bg-bg text-center text-2xl font-bold text-ink [text-align-last:center]"
+          className="min-h-12 min-w-0 flex-1 rounded-xl bg-transparent text-center text-xl font-semibold tracking-tight text-ink [text-align-last:center]"
           value={month}
           onChange={(e) => setChosen(e.target.value)}
         >
           {months.map((m) => (
-            <option key={m} value={m}>
+            <option key={m} value={m} className="bg-surface">
               {formatMonth(m)}
             </option>
           ))}

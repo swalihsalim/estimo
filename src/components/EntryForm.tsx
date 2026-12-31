@@ -1,10 +1,10 @@
 import { Trash2 } from 'lucide-react'
 import { useRef, useState, type FormEvent } from 'react'
 import { useApp } from '../app-context'
-import { isValidDateKey } from '../lib/dates'
+import { addDays, isValidDateKey } from '../lib/dates'
 import { decimalsOf, parseAmount, toDecimalString } from '../lib/money'
 import { CATEGORIES, ENTRY_TYPES, TYPE_LABEL, type Entry, type EntryType } from '../lib/types'
-import { CategoryIcon, TYPE_BG, TYPE_ICON } from './icons'
+import { CategoryIcon, TYPE_ICON, TYPE_TEXT } from './icons'
 import { Segmented } from './Segmented'
 import { Sheet } from './Sheet'
 
@@ -73,10 +73,9 @@ export function EntryForm({ entry, initialType = 'spent', onSave, onClose }: Pro
               const Icon = TYPE_ICON[t]
               return {
                 value: t,
-                activeClass: `${TYPE_BG[t]} text-on-type`,
                 label: (
                   <span className="flex flex-col items-center gap-0.5 py-1 min-[23rem]:flex-row min-[23rem]:gap-1.5">
-                    <Icon className="size-4 shrink-0" aria-hidden />
+                    <Icon className={`size-4 shrink-0 ${TYPE_TEXT[t]}`} aria-hidden />
                     {TYPE_LABEL[t]}
                   </span>
                 ),
@@ -92,7 +91,7 @@ export function EntryForm({ entry, initialType = 'spent', onSave, onClose }: Pro
               id="amount"
               ref={amountRef}
               data-autofocus
-              className="num field mt-1 min-h-16 text-4xl font-bold"
+              className="num field mt-1 min-h-16 text-4xl font-medium tracking-tight"
               inputMode={decimalsOf(currency) ? 'decimal' : 'numeric'}
               autoComplete="off"
               placeholder={toDecimalString(0, currency)}
@@ -118,7 +117,7 @@ export function EntryForm({ entry, initialType = 'spent', onSave, onClose }: Pro
                 <label
                   key={c}
                   className={`flex min-h-12 items-center justify-center gap-2 rounded-xl px-1 text-sm font-semibold min-[25rem]:flex-col min-[25rem]:gap-1 min-[25rem]:py-2 ${
-                    c === category ? 'bg-ink text-surface' : 'bg-surface text-ink'
+                    c === category ? 'bg-accent text-surface' : 'bg-surface text-ink'
                   }`}
                 >
                   <input
@@ -135,16 +134,36 @@ export function EntryForm({ entry, initialType = 'spent', onSave, onClose }: Pro
             </div>
           </fieldset>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4">
             <div className="min-w-0">
               <label htmlFor="date" className="text-sm font-semibold text-muted">
                 Date
               </label>
+              <div className="mt-1 grid grid-cols-3 gap-2">
+                {[
+                  { label: 'Yesterday', value: addDays(today, -1) },
+                  { label: 'Today', value: today },
+                  { label: 'Tomorrow', value: addDays(today, 1) },
+                ].map((d) => (
+                  <button
+                    key={d.label}
+                    type="button"
+                    aria-pressed={date === d.value}
+                    className={`min-h-12 rounded-xl text-sm font-semibold ${date === d.value ? 'bg-accent text-surface' : 'bg-surface text-ink'}`}
+                    onClick={() => {
+                      setDate(d.value)
+                      setErrors((x) => ({ ...x, date: undefined }))
+                    }}
+                  >
+                    {d.label}
+                  </button>
+                ))}
+              </div>
               <input
                 id="date"
                 ref={dateRef}
                 type="date"
-                className="field mt-1"
+                className="field mt-2"
                 value={date}
                 onChange={(e) => {
                   setDate(e.target.value)
@@ -154,7 +173,7 @@ export function EntryForm({ entry, initialType = 'spent', onSave, onClose }: Pro
                 aria-describedby="date-help"
               />
               <p id="date-help" role="status" className={`text-sm ${errors.date ? 'font-medium text-danger' : 'text-muted'}`}>
-                {errors.date ?? (date > today ? 'Upcoming: not counted until this day.' : '')}
+                {errors.date ?? (date > today ? 'Upcoming: not counted until this day.' : 'Or pick any past or future day.')}
               </p>
             </div>
             <div className="min-w-0">

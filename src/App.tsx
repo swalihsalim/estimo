@@ -76,7 +76,9 @@ export function App() {
     update((d) => ({ ...d, entries: [...d.entries.filter((e) => e.id !== entry.id), entry] }))
     setForm(null)
     context.notify(
-      editing ? 'Changes saved' : entry.date === today ? 'Entry added' : `Entry added for ${formatShortDay(entry.date)}`,
+      editing ? 'Changes saved' : entry.date === today
+          ? 'Entry added'
+          : `${entry.date > today ? 'Upcoming entry' : 'Entry'} added for ${formatShortDay(entry.date)}`,
     )
   }
 
@@ -89,7 +91,7 @@ export function App() {
         aria-current={active ? 'page' : undefined}
         className={`flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-semibold ${active ? 'text-ink' : 'text-muted'}`}
       >
-        <span className={`grid h-7 w-12 place-items-center rounded-full ${active ? 'bg-sunken' : ''}`}>
+        <span className={`grid h-7 w-12 place-items-center rounded-full ${active ? 'text-accent' : ''}`}>
           <Icon className="size-5.5" aria-hidden />
         </span>
         {label}
@@ -140,7 +142,7 @@ export function App() {
             <button
               type="button"
               aria-label="Add entry"
-              className="mx-1 -mt-6 grid size-16 shrink-0 place-items-center rounded-full border-4 border-surface bg-ink text-surface"
+              className="hero mx-2 grid size-14 shrink-0 place-items-center rounded-full text-on-hero"
               onClick={() => context.addEntry()}
             >
               <Plus className="size-7" />

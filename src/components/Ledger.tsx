@@ -14,7 +14,7 @@ function Row({ icon, label, value }: { icon: ReactNode; label: string; value: st
   )
 }
 
-const plainBadge = 'grid size-8 shrink-0 place-items-center rounded-lg bg-sunken text-ink'
+const plainBadge = 'grid size-10 shrink-0 place-items-center rounded-full bg-sunken text-ink'
 
 /** Month totals written as a sum, so it is clear how the balance comes about. */
 export function Ledger({ totals }: { totals: MonthTotals }) {
@@ -41,7 +41,7 @@ export function Ledger({ totals }: { totals: MonthTotals }) {
           <Scale className="size-4.5" aria-hidden />
         </span>
         <dt className="font-bold">Balance</dt>
-        <dd className="num ml-auto text-2xl font-bold">{(balance < 0 ? '−' : '') + money(Math.abs(balance))}</dd>
+        <dd className="num ml-auto text-2xl font-semibold tracking-tight">{(balance < 0 ? '−' : '') + money(Math.abs(balance))}</dd>
       </div>
     </dl>
   )

@@ -15,7 +15,7 @@ export function History() {
 
   return (
     <>
-      <h1 className="px-1 text-2xl font-bold">History</h1>
+      <h1 className="px-1 text-2xl font-semibold">History</h1>
 
       {data.entries.length === 0 ? (
         <section className="card grid gap-3">

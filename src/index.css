@@ -1,46 +1,50 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/figtree/index.css';
+@import '@fontsource-variable/instrument-sans/index.css';
 
 :root {
   color-scheme: light;
-  --bg: #f3f5f9;
+  --bg: #f6f4f5;
   --surface: #ffffff;
-  --sunken: #e9edf3;
-  --ink: #16202e;
-  --muted: #556173;
-  --line: #dde2ea;
-  --edge: #7c889a;
-  --hero: #1b2a4a;
-  --hero-muted: #b9c5de;
+  --sunken: #ece8ea;
+  --ink: #1f1519;
+  --muted: #665a5f;
+  --line: #e8e2e5;
+  --edge: #8a7c82;
+  --hero: #54132f;
+  --hero-end: #380b1f;
+  --on-hero: #ffffff;
+  --hero-muted: #e3c3cf;
+  --accent: #54132f;
   --spent: #c2410c;
   --made: #0b8457;
   --allowance: #6b4fd3;
-  --on-type: #ffffff;
   --danger: #b42318;
   --focus: #2f6bd8;
 }
 
 :root.dark {
   color-scheme: dark;
-  --bg: #0f1621;
-  --surface: #18212f;
-  --sunken: #243043;
-  --ink: #eef2f8;
-  --muted: #a3afc1;
-  --line: #2b384c;
-  --edge: #718097;
-  --hero: #263a63;
-  --hero-muted: #c3cee4;
+  --bg: #120d10;
+  --surface: #1d1619;
+  --sunken: #2e2428;
+  --ink: #f6f0f2;
+  --muted: #b5a6ac;
+  --line: #30262a;
+  --edge: #86767d;
+  --hero: #6a1a3c;
+  --hero-end: #430f27;
+  --on-hero: #ffffff;
+  --hero-muted: #eccbd7;
+  --accent: #f0aec3;
   --spent: #e8693a;
   --made: #1fa874;
   --allowance: #8f7bf0;
-  --on-type: #0b111a;
   --danger: #ff8a7d;
   --focus: #7eaaff;
 }
 
 @theme inline {
-  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-sunken: var(--sunken);
@@ -48,12 +52,13 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-edge: var(--edge);
+  --color-accent: var(--accent);
   --color-hero: var(--hero);
+  --color-on-hero: var(--on-hero);
   --color-hero-muted: var(--hero-muted);
   --color-spent: var(--spent);
   --color-made: var(--made);
   --color-allowance: var(--allowance);
-  --color-on-type: var(--on-type);
   --color-danger: var(--danger);
 }
 
@@ -69,6 +74,10 @@
     color: var(--ink);
     font-family: var(--font-sans);
   }
+  h1,
+  h2 {
+    letter-spacing: -0.015em;
+  }
   button,
   select,
   label:has(input[type='radio']) {
@@ -83,13 +92,13 @@
 
 @layer components {
   .card {
-    @apply rounded-2xl bg-surface p-4;
+    @apply rounded-3xl bg-surface p-5;
   }
   .btn {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 font-semibold;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 font-semibold;
   }
   .btn-primary {
-    @apply bg-ink text-surface;
+    @apply bg-accent text-surface;
   }
   .btn-quiet {
     @apply bg-sunken text-ink;
@@ -98,7 +107,10 @@
     @apply grid size-12 shrink-0 place-items-center rounded-xl text-muted hover:bg-sunken hover:text-ink disabled:opacity-35 disabled:hover:bg-transparent;
   }
   .field {
-    @apply min-h-12 w-full min-w-0 rounded-xl border border-edge bg-surface px-3 text-base text-ink placeholder:text-muted;
+    @apply min-h-12 w-full min-w-0 rounded-2xl border border-edge bg-surface px-4 text-base text-ink placeholder:text-muted;
+  }
+  .hero {
+    background: linear-gradient(150deg, var(--hero), var(--hero-end));
   }
   .num {
     font-variant-numeric: tabular-nums;
