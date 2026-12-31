@@ -2,6 +2,8 @@
 
 A mobile-first daily budget. Data stays in your browser (localStorage); there is no account or server.
 
+**Live app:** https://estimo-red.vercel.app
+
 ## Run it
 
 Needs Node 22.12 or newer.
