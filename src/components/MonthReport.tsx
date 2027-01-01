@@ -12,6 +12,7 @@ import type { MonthKey } from '../lib/types'
 import { DailyChart } from './DailyChart'
 import { CategoryIcon } from './icons'
 import { Ledger } from './Ledger'
+import { MoneyLeft } from './MoneyLeft'
 
 function Comparison({ month }: { month: MonthKey }) {
   const { data, today, money } = useApp()
@@ -70,6 +71,7 @@ export function MonthReport({ month }: { month: MonthKey }) {
         <h2 className="mb-1 text-lg font-bold">Totals</h2>
         <Ledger totals={totals} />
       </section>
+      <MoneyLeft month={month} />
 
       {highest ? (
         <>

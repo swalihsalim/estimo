@@ -29,10 +29,16 @@ export function countedEntries(entries: Entry[], month: MonthKey, today: DateKey
   return entries.filter((e) => monthOf(e.date) === month && !isUpcoming(e, today))
 }
 
-export function monthTotals(data: Ledger, month: MonthKey, today: DateKey): MonthTotals {
-  // Walk back to the first month of the unbroken carry-over chain, then add up forwards.
+/** The first month of the unbroken carry-over chain that leads into `month`. */
+function chainStart(carryOver: AppData['carryOver'], month: MonthKey): MonthKey {
   let start = month
-  while (data.carryOver[start]) start = addMonths(start, -1)
+  while (carryOver[start]) start = addMonths(start, -1)
+  return start
+}
+
+export function monthTotals(data: Ledger, month: MonthKey, today: DateKey): MonthTotals {
+  // Start at the first month of the carry-over chain, then add up forwards.
+  const start = chainStart(data.carryOver, month)
 
   const byMonth = new Map<MonthKey, Totals>()
   for (const e of data.entries) {
@@ -51,6 +57,28 @@ export function monthTotals(data: Ledger, month: MonthKey, today: DateKey): Mont
     if (m >= month) return { ...t, carriedOver, moneyIn, balance }
     carriedOver = balance
   }
+}
+
+export interface MoneyLeft {
+  /** Money in minus the spending marked as paid from it; negative when more was spent than came in. */
+  allowance: number
+  made: number
+  /** Spending with no "paid from" choice, so it is in neither amount above. */
+  unassigned: number
+}
+
+/** What is left of each kind of money, including earlier months that were carried over. allowance + made - unassigned = balance. */
+export function moneyLeft(data: Ledger, month: MonthKey, today: DateKey): MoneyLeft {
+  const start = chainStart(data.carryOver, month)
+  const left: MoneyLeft = { allowance: 0, made: 0, unassigned: 0 }
+  for (const e of data.entries) {
+    const m = monthOf(e.date)
+    if (m < start || m > month || isUpcoming(e, today)) continue
+    if (e.type !== 'spent') left[e.type] += e.amount
+    else if (e.paidFrom) left[e.paidFrom] -= e.amount
+    else left.unassigned += e.amount
+  }
+  return left
 }
 
 export interface TodayBudget {

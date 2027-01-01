@@ -15,7 +15,7 @@ export interface Entry {
   date: DateKey
   category: string
   note?: string
-  /** Only on Spent entries, and missing when the user did not say. A label: it does not change any totals. */
+  /** Only on Spent entries, and missing when the user did not say. It decides what is left of each, never the balance. */
   paidFrom?: PaidFrom
   /** When the entry was added, used to order entries within a day. */
   createdAt: number

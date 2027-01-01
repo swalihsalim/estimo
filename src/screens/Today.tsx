@@ -4,6 +4,7 @@ import { CarryOver } from '../components/CarryOver'
 import { EntryRow } from '../components/EntryRow'
 import { TypeBadge } from '../components/icons'
 import { Ledger } from '../components/Ledger'
+import { MoneyLeft } from '../components/MoneyLeft'
 import { groupByDay, monthTotals, todayBudget } from '../lib/calc'
 import { formatDay, formatMonthName, monthOf } from '../lib/dates'
 import { TYPE_LABEL, type EntryType } from '../lib/types'
@@ -92,6 +93,7 @@ export function Today() {
       ) : (
         <>
           <CarryOver month={month} onlyIfUndecided />
+          <MoneyLeft month={month} />
           <section className="card">
             <h2 className="mb-1 text-lg font-bold">Today's entries</h2>
             {entries.length ? (

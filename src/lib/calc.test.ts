@@ -6,6 +6,7 @@ import {
   firstMonth,
   groupByDay,
   highestSpendingDay,
+  moneyLeft,
   monthTotals,
   spendingByCategory,
   summaryToShow,
@@ -73,6 +74,37 @@ describe('month changes', () => {
   it('shows no summary on first use or for an empty month', () => {
     expect(summaryToShow(data([]), '2027-01-01')).toBeNull()
     expect(summaryToShow(data([], { lastSeenMonth: '2026-12' }), '2027-01-01')).toBeNull()
+  })
+})
+
+describe('money left from each source', () => {
+  const from = (paidFrom: 'made' | 'allowance', amount: number, date: string): Entry => ({ ...entry('spent', amount, date), paidFrom })
+
+  it('takes spending off the money it was paid from', () => {
+    const d = data([
+      entry('allowance', 100, '2026-04-01'),
+      entry('made', 50, '2026-04-01'),
+      from('allowance', 30, '2026-04-02'),
+      from('made', 70, '2026-04-02'),
+      entry('spent', 5, '2026-04-03'),
+      from('allowance', 9, '2026-04-20'), // upcoming
+    ])
+    expect(moneyLeft(d, '2026-04', '2026-04-10')).toEqual({ allowance: 70, made: -20, unassigned: 5 })
+    expect(monthTotals(d, '2026-04', '2026-04-10').balance).toBe(70 - 20 - 5)
+  })
+
+  it('brings in earlier months only when they were carried over', () => {
+    const entries = [
+      entry('allowance', 100, '2026-12-01'),
+      from('allowance', 40, '2026-12-05'),
+      entry('spent', 3, '2026-12-06'),
+      entry('made', 20, '2027-01-01'),
+      from('allowance', 10, '2027-01-01'),
+    ]
+    const carried = data(entries, { carryOver: { '2027-01': true } })
+    expect(moneyLeft(carried, '2027-01', '2027-01-01')).toEqual({ allowance: 50, made: 20, unassigned: 3 })
+    expect(monthTotals(carried, '2027-01', '2027-01-01').balance).toBe(67)
+    expect(moneyLeft(data(entries), '2027-01', '2027-01-01')).toEqual({ allowance: -10, made: 20, unassigned: 0 })
   })
 })
 
