@@ -1,4 +1,6 @@
 export type EntryType = 'spent' | 'made' | 'allowance'
+/** The money a Spent entry was paid from. */
+export type PaidFrom = Exclude<EntryType, 'spent'>
 
 /** Calendar day in the device's local time, "YYYY-MM-DD". */
 export type DateKey = string
@@ -13,6 +15,8 @@ export interface Entry {
   date: DateKey
   category: string
   note?: string
+  /** Only on Spent entries, and missing when the user did not say. A label: it does not change any totals. */
+  paidFrom?: PaidFrom
   /** When the entry was added, used to order entries within a day. */
   createdAt: number
 }
@@ -36,6 +40,8 @@ export interface AppData {
 }
 
 export const ENTRY_TYPES: EntryType[] = ['spent', 'made', 'allowance']
+
+export const PAID_FROM: PaidFrom[] = ['allowance', 'made']
 
 export const TYPE_LABEL: Record<EntryType, string> = {
   spent: 'Spent',

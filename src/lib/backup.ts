@@ -1,6 +1,6 @@
 import { isValidDateKey, isValidMonthKey } from './dates'
 import { CURRENCIES, MAX_AMOUNT, rescaleAmount, toDecimalString } from './money'
-import { CATEGORIES, TYPE_LABEL, type AppData, type Entry, type EntryType } from './types'
+import { CATEGORIES, PAID_FROM, TYPE_LABEL, type AppData, type Entry, type EntryType } from './types'
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -10,14 +10,25 @@ const isAmount = (v: unknown, min: number): v is number =>
 
 function readEntry(v: unknown): Entry | null {
   if (!isObject(v)) return null
-  const { id, type, amount, date, category, note, createdAt } = v
+  const { id, type, amount, date, category, note, paidFrom, createdAt } = v
   if (typeof id !== 'string' || id === '') return null
   if (typeof type !== 'string' || !Object.hasOwn(CATEGORIES, type)) return null
   if (typeof category !== 'string' || !CATEGORIES[type as EntryType].includes(category)) return null
   if (!isAmount(amount, 1) || !isValidDateKey(date)) return null
   if (note !== undefined && typeof note !== 'string') return null
+  const source = PAID_FROM.find((p) => p === paidFrom)
+  if (paidFrom !== undefined && (type !== 'spent' || !source)) return null
   if (typeof createdAt !== 'number' || !Number.isFinite(createdAt)) return null
-  return { id, type: type as EntryType, amount, date, category, createdAt, ...(note ? { note } : {}) }
+  return {
+    id,
+    type: type as EntryType,
+    amount,
+    date,
+    category,
+    createdAt,
+    ...(note ? { note } : {}),
+    ...(source ? { paidFrom: source } : {}),
+  }
 }
 
 /** Checks unknown data field by field. Returns null if anything is wrong. */
@@ -79,8 +90,10 @@ export function toCsv({ entries, settings }: AppData): string {
       toDecimalString(e.amount, settings.currency),
       settings.currency,
       csvCell(e.note ?? ''),
+      e.paidFrom ? TYPE_LABEL[e.paidFrom] : '',
     ])
-  return [['Date', 'Type', 'Category', 'Amount', 'Currency', 'Note'], ...rows].map((r) => r.join(',')).join('\r\n')
+  const header = ['Date', 'Type', 'Category', 'Amount', 'Currency', 'Note', 'Paid from']
+  return [header, ...rows].map((r) => r.join(',')).join('\r\n')
 }
 
 /** Switches currency, keeping the numbers the user typed (no exchange rate is applied). */

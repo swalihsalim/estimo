@@ -3,7 +3,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { useApp } from '../app-context'
 import { addDays, isValidDateKey } from '../lib/dates'
 import { decimalsOf, parseAmount, toDecimalString } from '../lib/money'
-import { CATEGORIES, ENTRY_TYPES, TYPE_LABEL, type Entry, type EntryType } from '../lib/types'
+import { CATEGORIES, ENTRY_TYPES, PAID_FROM, TYPE_LABEL, type Entry, type EntryType } from '../lib/types'
 import { CategoryIcon, TYPE_ICON, TYPE_TEXT } from './icons'
 import { Segmented } from './Segmented'
 import { Sheet } from './Sheet'
@@ -15,12 +15,14 @@ interface Props {
   onClose: () => void
 }
 
-/** The category used last for this type, so repeat entries need fewer taps. */
-function lastCategory(entries: Entry[], type: EntryType): string {
+/** The entry added last for this type; its choices are reused so repeat entries need fewer taps. */
+function lastEntry(entries: Entry[], type: EntryType): Entry | undefined {
   let latest: Entry | undefined
   for (const e of entries) if (e.type === type && (!latest || e.createdAt > latest.createdAt)) latest = e
-  return latest?.category ?? CATEGORIES[type][0]
+  return latest
 }
+
+const lastCategory = (entries: Entry[], type: EntryType): string => lastEntry(entries, type)?.category ?? CATEGORIES[type][0]
 
 const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 
@@ -30,6 +32,8 @@ export function EntryForm({ entry, initialType = 'spent', onSave, onClose }: Pro
   const [type, setType] = useState<EntryType>(entry?.type ?? initialType)
   const [amount, setAmount] = useState(entry ? toDecimalString(entry.amount, currency) : '')
   const [category, setCategory] = useState(entry?.category ?? lastCategory(data.entries, type))
+  // An existing Spent entry without a choice stays that way until the user picks one.
+  const [paidFrom, setPaidFrom] = useState(entry?.type === 'spent' ? entry.paidFrom : lastEntry(data.entries, 'spent')?.paidFrom)
   const [date, setDate] = useState(entry?.date ?? today)
   const [note, setNote] = useState(entry?.note ?? '')
   const [errors, setErrors] = useState<{ amount?: string; date?: string }>({})
@@ -57,6 +61,7 @@ export function EntryForm({ entry, initialType = 'spent', onSave, onClose }: Pro
       category,
       createdAt: entry?.createdAt ?? Date.now(),
       ...(trimmed ? { note: trimmed } : {}),
+      ...(type === 'spent' && paidFrom ? { paidFrom } : {}),
     })
   }
 
@@ -109,6 +114,31 @@ export function EntryForm({ entry, initialType = 'spent', onSave, onClose }: Pro
               </p>
             )}
           </div>
+
+          {type === 'spent' && (
+            <fieldset>
+              <legend className="mb-1 text-sm font-semibold text-muted">Paid from (optional)</legend>
+              <div className="grid grid-cols-2 gap-2">
+                {PAID_FROM.map((p) => {
+                  const Icon = TYPE_ICON[p]
+                  return (
+                    <button
+                      key={p}
+                      type="button"
+                      aria-pressed={p === paidFrom}
+                      className={`flex min-h-12 items-center justify-center gap-2 rounded-xl text-sm font-semibold ${
+                        p === paidFrom ? 'bg-accent text-surface' : 'bg-surface text-ink'
+                      }`}
+                      onClick={() => setPaidFrom(p === paidFrom ? undefined : p)}
+                    >
+                      <Icon className="size-4 shrink-0" aria-hidden />
+                      {TYPE_LABEL[p]}
+                    </button>
+                  )
+                })}
+              </div>
+            </fieldset>
+          )}
 
           <fieldset>
             <legend className="mb-1 text-sm font-semibold text-muted">Category</legend>

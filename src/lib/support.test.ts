@@ -66,7 +66,7 @@ describe('parseAmount', () => {
 describe('backup and export', () => {
   const sample: AppData = {
     entries: [
-      { id: 'b', type: 'spent', amount: 1250, date: '2026-04-02', category: 'Food', note: 'Tea, "large"', createdAt: 2 },
+      { id: 'b', type: 'spent', amount: 1250, date: '2026-04-02', category: 'Food', note: 'Tea, "large"', paidFrom: 'allowance', createdAt: 2 },
       { id: 'a', type: 'made', amount: 5, date: '2026-04-01', category: 'Sales', note: '=1+1', createdAt: 1 },
     ],
     settings: { currency: 'USD', savingsGoal: 100, theme: 'dark' },
@@ -81,18 +81,24 @@ describe('backup and export', () => {
     expect(parseBackup('{"app":"other","version":1}')).toBeNull()
     const broken = (patch: object) => readAppData({ ...sample, entries: [{ ...sample.entries[0], ...patch }] })
     expect(broken({})).not.toBeNull()
-    for (const patch of [{ amount: 1.5 }, { amount: -1 }, { amount: '5' }, { date: '2026-02-30' }, { type: 'gift' }, { category: 'Salary' }]) {
+    for (const patch of [{ amount: 1.5 }, { amount: -1 }, { amount: '5' }, { date: '2026-02-30' }, { type: 'gift' }, { category: 'Salary' }, { paidFrom: 'spent' }, { paidFrom: 'gift' }]) {
       expect(broken(patch)).toBeNull()
     }
     expect(readAppData({ ...sample, entries: [sample.entries[0], sample.entries[0]] })).toBeNull()
+    expect(readAppData({ ...sample, entries: [{ ...sample.entries[1], paidFrom: 'made' }] })).toBeNull()
     expect(readAppData({ ...emptyData(), settings: { currency: 'XXX', savingsGoal: 0, theme: 'dark' } })).toBeNull()
+  })
+
+  it('still reads Spent entries saved before "paid from" existed', () => {
+    const { paidFrom: _, ...old } = sample.entries[0]
+    expect(readAppData({ ...sample, entries: [old] })?.entries).toEqual([old])
   })
 
   it('writes CSV in date order, quoted and safe for spreadsheets', () => {
     expect(toCsv(sample).split('\r\n')).toEqual([
-      'Date,Type,Category,Amount,Currency,Note',
-      "2026-04-01,Made,Sales,0.05,USD,'=1+1",
-      '2026-04-02,Spent,Food,12.50,USD,"Tea, ""large"""',
+      'Date,Type,Category,Amount,Currency,Note,Paid from',
+      "2026-04-01,Made,Sales,0.05,USD,'=1+1,",
+      '2026-04-02,Spent,Food,12.50,USD,"Tea, ""large""",Allowance',
     ])
   })
 

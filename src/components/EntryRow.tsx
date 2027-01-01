@@ -24,6 +24,7 @@ export function EntryRow({ entry, onDelete }: { entry: Entry; onDelete?: (entry:
             </span>
             <span className="block truncate text-sm text-muted">
               {TYPE_LABEL[entry.type]}
+              {entry.paidFrom && ` from ${TYPE_LABEL[entry.paidFrom]}`}
               {entry.note && `, ${entry.note}`}
             </span>
           </span>
