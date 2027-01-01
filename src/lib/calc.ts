@@ -140,6 +140,22 @@ export function dailySpending(counted: Entry[], month: MonthKey): DaySpending[] 
   return days
 }
 
+export interface DayTotals extends Totals {
+  date: DateKey
+}
+
+/** Spent, Made and Allowance for each day of the month, stopping at today because later days have not happened yet. */
+export function dailyTotals(counted: Entry[], month: MonthKey, today: DateKey): DayTotals[] {
+  const days: DayTotals[] = Array.from({ length: daysInMonth(month) }, (_, i) => ({
+    date: dateInMonth(month, i + 1),
+    spent: 0,
+    made: 0,
+    allowance: 0,
+  }))
+  for (const e of counted) if (monthOf(e.date) === month) days[dayOf(e.date) - 1][e.type] += e.amount
+  return days.filter((d) => d.date <= today)
+}
+
 /** The day with the most spending (the earliest one on a tie), or null if nothing was spent. */
 export function highestSpendingDay(days: DaySpending[]): DaySpending | null {
   let best: DaySpending | null = null

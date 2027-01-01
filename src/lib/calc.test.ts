@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   countedEntries,
   dailySpending,
+  dailyTotals,
   filterEntries,
   firstMonth,
   groupByDay,
@@ -261,6 +262,14 @@ describe('breakdowns', () => {
     expect(days[1]).toEqual({ date: '2026-04-02', amount: 41 })
     expect(highestSpendingDay(days)?.date).toBe('2026-04-02')
     expect(highestSpendingDay(dailySpending([], '2026-04'))).toBeNull()
+  })
+
+  it('adds up each type per day and stops at today', () => {
+    const days = dailyTotals(entries, '2026-04', '2026-04-03')
+    expect(days.map((d) => d.date)).toEqual(['2026-04-01', '2026-04-02', '2026-04-03'])
+    expect(days[0]).toEqual({ date: '2026-04-01', spent: 0, made: 0, allowance: 0 })
+    expect(days[1]).toEqual({ date: '2026-04-02', spent: 41, made: 999, allowance: 0 })
+    expect(dailyTotals(entries, '2026-04', '2026-05-10')).toHaveLength(30)
   })
 
   it('groups by day, newest first, with daily totals', () => {

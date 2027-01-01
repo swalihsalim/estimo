@@ -2,6 +2,7 @@ import { useApp } from '../app-context'
 import {
   countedEntries,
   dailySpending,
+  dailyTotals,
   highestSpendingDay,
   monthHasActivity,
   monthTotals,
@@ -95,8 +96,7 @@ export function MonthReport({ month }: { month: MonthKey }) {
           </section>
 
           <section className="card">
-            <h2 className="mb-2 text-lg font-bold">Daily spending</h2>
-            <DailyChart key={month} days={days} />
+            <DailyChart month={month} days={days} totals={dailyTotals(counted, month, today)} />
           </section>
 
           <section className="card flex flex-wrap items-baseline justify-between gap-x-4">
